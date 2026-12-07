@@ -1,56 +1,91 @@
 import { useState, useEffect } from 'react'
+import { SITE_CONFIG } from '../config/site'
+
+const navLinks = [
+  { id: 'hero', label: 'Home' },
+  { id: 'about', label: 'About' },
+  { id: 'aviation', label: 'Aviation' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'cyber', label: 'Labs' },
+  { id: 'certifications', label: 'Certs' },
+  { id: 'achievements', label: 'Honors' },
+  { id: 'education', label: 'Education' },
+  { id: 'contact', label: 'Contact' },
+]
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [activeSection, setActiveSection] = useState('home')
+  const [activeSection, setActiveSection] = useState('hero')
+  const [scrolled, setScrolled] = useState(false)
+  const [logoError, setLogoError] = useState(false)
 
-  const navLinks = [
-    { id: 'hero', label: 'Home' },
-    { id: 'aviation', label: 'Aviation' },
-    { id: 'experience', label: 'Experience' },
-    { id: 'cyber', label: 'Learning' },
-    { id: 'skills', label: 'Skills' },
-    { id: 'certifications', label: 'Certs' },
-    { id: 'achievements', label: 'Achievements' },
-    { id: 'contact', label: 'Contact' },
-  ]
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 36)
+
+      const scrollBottom = window.innerHeight + window.scrollY
+      const docHeight = document.documentElement.scrollHeight
+      if (scrollBottom >= docHeight - 60) {
+        setActiveSection('contact')
+        return
+      }
+
+      const offset = 120
+      let current = 'hero'
+      for (const link of navLinks) {
+        const el = document.getElementById(link.id)
+        if (el && el.getBoundingClientRect().top <= offset) {
+          current = link.id
+        }
+      }
+      setActiveSection(current)
+    }
+
+    handleScroll()
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
 
   const scrollTo = (e, id) => {
     e.preventDefault()
     setActiveSection(id)
     setMobileOpen(false)
-    const target = id === 'home' ? '#hero' : `#${id}`
-    document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' })
+    document.querySelector(`#${id}`)?.scrollIntoView({ behavior: 'smooth' })
   }
 
-  return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
-      {/* Top thin gradient line */}
-      <div className="h-1 bg-gradient-to-r from-amber-400 via-[#0070F3] to-cyan-400" />
+  const showAircraftImg = Boolean(SITE_CONFIG.aircraftLogo) && !logoError
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        
-        {/* Left Brand Badge & Logo */}
-        <a
-          href="#hero"
-          onClick={e => scrollTo(e, 'hero')}
-          className="flex items-center gap-3 group"
-        >
-          <div className="w-10 h-10 rounded-xl bg-[#0070F3] flex items-center justify-center font-outfit font-extrabold text-white text-base shadow-md group-hover:bg-[#0059B3] transition-colors">
-            SM
-          </div>
-          <div>
-            <div className="font-outfit font-extrabold text-base text-[#0F172A] tracking-wider uppercase leading-none">
-              SYED MEHABOOB
-            </div>
-            <div className="font-mono-code text-[10px] font-semibold text-slate-500 tracking-wider uppercase mt-0.5">
-              AVIATION SECURITY PROFESSIONAL
-            </div>
-          </div>
-        </a>
+  return (
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        scrolled || mobileOpen
+          ? 'bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm'
+          : 'bg-transparent border-b border-transparent'
+      }`}
+    >
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+
+        {/* Left Aircraft Image (renders once real image is provided in SITE_CONFIG.aircraftLogo) */}
+        {showAircraftImg ? (
+          <a
+            href="#hero"
+            onClick={e => scrollTo(e, 'hero')}
+            aria-label="Home"
+            className="flex items-center flex-shrink-0 group"
+          >
+            <img
+              src={SITE_CONFIG.aircraftLogo}
+              onError={() => setLogoError(true)}
+              alt="Aircraft"
+              className="h-11 w-11 object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
+            />
+          </a>
+        ) : (
+          <div className="lg:hidden" aria-hidden="true" />
+        )}
 
         {/* Center Nav Links */}
-        <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-600">
+        <nav className="hidden lg:flex items-center gap-4 xl:gap-5 text-sm font-semibold text-slate-700">
           {navLinks.map(link => {
             const isActive = activeSection === link.id
             return (
@@ -58,7 +93,7 @@ export default function Navbar() {
                 key={link.id}
                 href={`#${link.id}`}
                 onClick={e => scrollTo(e, link.id)}
-                className={`relative py-1 transition-colors hover:text-[#0070F3] ${
+                className={`relative py-1 whitespace-nowrap transition-colors hover:text-[#0070F3] ${
                   isActive ? 'text-[#0070F3] font-bold' : ''
                 }`}
               >
@@ -71,25 +106,32 @@ export default function Navbar() {
           })}
         </nav>
 
-        {/* Right CTA Button */}
-        <div className="flex items-center gap-3">
+        {/* Right CTA & Mobile Toggle */}
+        <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
           <a
             href="#contact"
             onClick={e => scrollTo(e, 'contact')}
-            className="btn-primary-blue text-xs font-bold py-2.5 px-5"
+            className="hidden sm:inline-flex btn-primary-blue text-xs font-bold py-2 px-4 whitespace-nowrap"
           >
-            Connect With Me
+            Connect
           </a>
 
-          {/* Mobile drawer toggle */}
           <button
+            type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="lg:hidden p-2 text-slate-600 hover:text-slate-900"
+            className="lg:hidden p-2 text-slate-700 hover:text-slate-950"
             aria-label="Toggle Menu"
+            aria-expanded={mobileOpen}
           >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
+            {mobileOpen ? (
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            ) : (
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            )}
           </button>
         </div>
 
@@ -97,17 +139,28 @@ export default function Navbar() {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden bg-white border-b border-slate-200 px-4 py-4 space-y-2">
+        <div className="lg:hidden bg-white border-b border-slate-200 px-4 py-4 space-y-2 max-h-[calc(100vh-4.25rem)] overflow-y-auto">
           {navLinks.map(link => (
             <a
               key={link.id}
               href={`#${link.id}`}
               onClick={e => scrollTo(e, link.id)}
-              className="block text-sm font-semibold text-slate-700 hover:text-[#0070F3] py-2 border-b border-slate-100"
+              className={`block text-sm font-semibold py-2 border-b border-slate-100 ${
+                activeSection === link.id ? 'text-[#0070F3]' : 'text-slate-700 hover:text-[#0070F3]'
+              }`}
             >
               {link.label}
             </a>
           ))}
+          <div className="pt-2 sm:hidden">
+            <a
+              href="#contact"
+              onClick={e => scrollTo(e, 'contact')}
+              className="btn-primary-blue w-full justify-center text-xs font-bold py-2.5 px-5"
+            >
+              Connect With Me
+            </a>
+          </div>
         </div>
       )}
     </header>

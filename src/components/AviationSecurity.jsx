@@ -80,26 +80,26 @@ export default function AviationSecurity() {
   const selectedNode = domains.find(d => d.id === selectedId) || domains[0]
 
   return (
-    <section id="aviation" className="py-24 bg-[#F8FAFC] border-t border-slate-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="aviation" className="py-10 sm:py-12 lg:py-14 bg-[#F8FAFC] border-t border-slate-200 scroll-mt-16">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        {/* Section Header Pill & Title - Exact match to screenshots */}
-        <div className="text-center max-w-3xl mx-auto mb-12">
-          <span className="badge-blue-pill mb-4 inline-flex">
+        {/* Section Header Pill & Title */}
+        <div className="text-center max-w-3xl mx-auto mb-6 sm:mb-8">
+          <span className="badge-blue-pill mb-3 inline-flex">
             <span>✈️</span>
             <span>CORE EXPERTISE</span>
           </span>
           
-          <h2 className="font-outfit text-4xl sm:text-5xl font-extrabold text-[#0F172A] tracking-tight">
+          <h2 className="section-heading">
             Aviation Security <span className="text-[#0070F3]">Expertise</span>.
           </h2>
-          <p className="text-slate-600 text-base mt-3 leading-relaxed">
+          <p className="text-slate-600 text-sm sm:text-base mt-2.5 leading-relaxed">
             Hands-on operational domains across passenger screening, regulatory compliance, and airside threat detection.
           </p>
         </div>
 
         {/* BCAS Recognition Banner */}
-        <div className="portfolio-card-light mb-12 border-amber-200 bg-amber-50/50">
+        <div className="portfolio-card-light mb-6 border-amber-200 bg-amber-50/50">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
             <div className="w-14 h-14 rounded-2xl bg-amber-100 border border-amber-300 flex items-center justify-center text-3xl flex-shrink-0 text-amber-700">
               🎖️
@@ -113,7 +113,7 @@ export default function AviationSecurity() {
                   ✓ BCAS VERIFIED
                 </span>
               </div>
-              <h3 className="font-outfit font-bold text-xl text-slate-900 mb-1">
+              <h3 className="font-outfit font-bold text-lg sm:text-xl text-[#0F172A] mb-1">
                 Bureau of Civil Aviation Security (BCAS), Government of India
               </h3>
               <p className="text-sm text-slate-600">
@@ -124,39 +124,40 @@ export default function AviationSecurity() {
         </div>
 
         {/* Selector Tabs & Active Display */}
-        <div className="max-w-5xl mx-auto">
-          <div className="flex flex-wrap justify-center gap-2 mb-8">
+        <div>
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap justify-center gap-2 mb-5">
             {domains.map(node => {
               const isSelected = selectedId === node.id
               return (
                 <button
                   key={node.id}
+                  type="button"
                   onClick={() => setSelectedId(node.id)}
-                  className={`px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all border ${
+                  className={`px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold flex items-center justify-center sm:justify-start gap-2 transition-all border text-left ${
                     isSelected
-                      ? 'bg-[#0070F3] text-white border-[#0070F3] shadow-md scale-105'
+                      ? 'bg-[#0070F3] text-white border-[#0070F3] shadow-md'
                       : 'bg-white border-slate-200 text-slate-700 hover:border-[#0070F3] hover:text-[#0070F3]'
                   }`}
                 >
-                  <span>{node.icon}</span>
-                  <span>{node.title}</span>
+                  <span className="flex-shrink-0">{node.icon}</span>
+                  <span className="leading-tight">{node.title}</span>
                 </button>
               )
             })}
           </div>
 
           {/* Active Detail Display Card */}
-          <div className="portfolio-card-light p-8">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4 pb-4 border-b border-slate-200">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-2xl">
+          <div className="portfolio-card-light sm:p-6">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-3 pb-3 border-b border-slate-200">
+              <div className="flex items-center gap-3.5">
+                <div className="w-11 h-11 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-2xl flex-shrink-0">
                   {selectedNode.icon}
                 </div>
                 <div>
                   <span className="font-mono-code text-[10px] font-bold uppercase tracking-wider text-[#0070F3] bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-100 inline-block mb-1">
                     {selectedNode.status}
                   </span>
-                  <h3 className="font-outfit font-bold text-2xl text-slate-900">{selectedNode.title}</h3>
+                  <h3 className="font-outfit font-bold text-lg sm:text-xl text-[#0F172A]">{selectedNode.title}</h3>
                 </div>
               </div>
               <div className="text-xs font-semibold text-slate-500">
@@ -164,7 +165,7 @@ export default function AviationSecurity() {
               </div>
             </div>
 
-            <p className="text-base text-slate-700 leading-relaxed mb-6">
+            <p className="text-sm sm:text-base text-slate-700 leading-relaxed mb-4">
               {selectedNode.detail}
             </p>
 

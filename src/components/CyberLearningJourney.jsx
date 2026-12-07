@@ -1,85 +1,160 @@
-const stats = [
-  { value: '70+', label: 'Labs Completed', icon: '🔬' },
-  { value: '12', label: 'Badges Earned', icon: '🏅' },
-  { value: 'Top 10%', label: 'Global Rank', icon: '🏆' },
-  { value: 'Active', label: 'Daily Practice', icon: '⚡' },
+import { useState } from 'react'
+
+const tracks = [
+  {
+    icon: '🌐',
+    title: 'Network Fundamentals',
+    status: 'Completed',
+    tools: 'TCP/IP & DNS · Wireshark Analysis · tcpdump Captures',
+  },
+  {
+    icon: '📜',
+    title: 'Compliance & Frameworks',
+    status: 'Completed',
+    tools: 'ISO 27001 · NIST Framework · Risk Assessment',
+  },
+  {
+    icon: '🖥️',
+    title: 'SOC Operations',
+    status: 'In Progress',
+    tools: 'SIEM Alert Triage · Log Analysis · SOC L1 Workflow',
+  },
+  {
+    icon: '🔬',
+    title: 'Digital Forensics',
+    status: 'In Progress',
+    tools: 'Evidence Collection · Memory Imaging · Chain of Custody',
+  },
+  {
+    icon: '⚔️',
+    title: 'Ethical Hacking',
+    status: 'Learning',
+    tools: 'Pentest Recon · Exploitation · Post-Exploit',
+  },
+  {
+    icon: '🎯',
+    title: 'Threat Intelligence',
+    status: 'Learning',
+    tools: 'MITRE ATT&CK · Threat Profiling · IOC & TTP Mapping',
+  },
+  {
+    icon: '🦠',
+    title: 'Malware Analysis',
+    status: 'Learning',
+    tools: 'Static Analysis · Dynamic Sandbox · Reverse Basics',
+  },
+  {
+    icon: '☁️',
+    title: 'Cloud Security',
+    status: 'Exploring',
+    tools: 'AWS IAM Security · Audit Trail · Misconfig Check',
+  },
 ]
 
-const topics = [
-  { icon: '🌐', title: 'Network Fundamentals', status: 'Completed', pct: 100, chips: ['TCP/IP & DNS', 'Wireshark Analysis', 'tcpdump Captures'] },
-  { icon: '🖥️', title: 'SOC Operations', status: 'In Progress', pct: 75, chips: ['SIEM Alert Triage', 'Log Analysis', 'SOC L1 Workflow'] },
-  { icon: '🔬', title: 'Digital Forensics', status: 'In Progress', pct: 60, chips: ['Evidence Collection', 'Memory Imaging', 'Chain of Custody'] },
-  { icon: '🎯', title: 'Threat Intelligence', status: 'Learning', pct: 45, chips: ['MITRE ATT&CK', 'Threat Profiling', 'IOC & TTP Mapping'] },
-  { icon: '🦠', title: 'Malware Analysis', status: 'Learning', pct: 40, chips: ['Static Analysis', 'Dynamic Sandbox', 'Reverse Basics'] },
-  { icon: '⚔️', title: 'Ethical Hacking', status: 'Learning', pct: 50, chips: ['Pentest Recon', 'Exploitation', 'Post-Exploit'] },
-  { icon: '☁️', title: 'Cloud Security', status: 'Exploring', pct: 25, chips: ['AWS IAM Security', 'Audit Trail', 'Misconfig Check'] },
-  { icon: '📜', title: 'Compliance & Frameworks', status: 'Completed', pct: 100, chips: ['ISO 27001', 'NIST Framework', 'Risk Assessment'] },
+const filters = [
+  { id: 'all', label: 'All (8)' },
+  { id: 'Completed', label: 'Completed (2)' },
+  { id: 'In Progress', label: 'In Progress (2)' },
+  { id: 'Learning', label: 'Learning & Exploring (4)' },
 ]
+
+const statusStyles = {
+  Completed: 'text-emerald-700 bg-emerald-50 border-emerald-200',
+  'In Progress': 'text-[#0070F3] bg-blue-50 border-blue-200',
+  Learning: 'text-amber-700 bg-amber-50 border-amber-200',
+  Exploring: 'text-slate-700 bg-slate-100 border-slate-200',
+}
 
 export default function CyberLearningJourney() {
+  const [activeFilter, setActiveFilter] = useState('all')
+
+  const visibleTracks = tracks.filter(t => {
+    if (activeFilter === 'all') return true
+    if (activeFilter === 'Learning') return t.status === 'Learning' || t.status === 'Exploring'
+    return t.status === activeFilter
+  })
+
   return (
-    <section id="cyber" className="py-24 bg-white border-t border-slate-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="cyber" className="py-10 sm:py-12 lg:py-14 bg-white border-t border-slate-200 scroll-mt-16">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-12">
-          <span className="badge-blue-pill mb-4 inline-flex">
+        <div className="text-center max-w-3xl mx-auto mb-6 sm:mb-8">
+          <span className="badge-blue-pill mb-3 inline-flex">
             <span>🔬</span>
             <span>CYBERSECURITY RESEARCH</span>
           </span>
-          <h2 className="font-outfit text-4xl sm:text-5xl font-extrabold text-[#0F172A] tracking-tight">
-            Cyber Learning & <span className="text-[#0070F3]">Labs</span>.
+          <h2 className="section-heading">
+            Cyber Learning &amp; <span className="text-[#0070F3]">Labs</span>.
           </h2>
-          <p className="text-slate-600 text-base mt-3 leading-relaxed">
+          <p className="text-slate-600 text-sm sm:text-base mt-2.5 leading-relaxed">
             Practical hands-on learning on TryHackMe, focusing on defensive security, SOC operations, and threat analysis.
           </p>
         </div>
 
-        {/* Stats Row */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-12 max-w-5xl mx-auto">
-          {stats.map(s => (
-            <div key={s.label} className="portfolio-card-light text-center">
-              <div className="text-3xl mb-2">{s.icon}</div>
-              <div className="font-outfit text-3xl font-extrabold text-[#0070F3] mb-1">{s.value}</div>
-              <div className="font-mono-code text-xs text-slate-500 font-semibold">{s.label}</div>
-            </div>
-          ))}
+        {/* TryHackMe Metrics + Filter Toolbar */}
+        <div className="mb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-[#F8FAFC] border border-slate-200 rounded-2xl px-4 py-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-mono-code">
+            <span className="font-outfit font-bold text-sm text-[#0F172A] flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              TryHackMe
+            </span>
+            <span className="text-slate-700 font-semibold">70+ Labs</span>
+            <span className="text-slate-300">|</span>
+            <span className="text-slate-700 font-semibold">12 Badges</span>
+            <span className="text-slate-300">|</span>
+            <span className="text-[#0070F3] font-bold">Top 10% Rank</span>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {filters.map(f => {
+              const isActive = activeFilter === f.id
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setActiveFilter(f.id)}
+                  className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors border ${
+                    isActive
+                      ? 'bg-[#0070F3] text-white border-[#0070F3]'
+                      : 'bg-white text-slate-600 border-slate-200 hover:border-[#0070F3] hover:text-[#0070F3]'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              )
+            })}
+          </div>
         </div>
 
-        {/* Competencies Grid */}
-        <div className="grid sm:grid-cols-2 gap-6 max-w-5xl mx-auto">
-          {topics.map(t => (
-            <div key={t.title} className="portfolio-card-light flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl">{t.icon}</span>
-                    <h3 className="font-outfit font-bold text-slate-900 text-lg">{t.title}</h3>
-                  </div>
-                  <span className="font-mono-code text-[10px] font-bold text-[#0070F3] bg-blue-50 border border-blue-100 px-2.5 py-0.5 rounded-md">
-                    {t.status}
+        {/* Clean Flat 4-Column Grid (Zero Nested Boxes, Zero Percentages) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {visibleTracks.map(t => (
+            <article
+              key={t.title}
+              className="bg-[#F8FAFC] border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between gap-2.5 hover:bg-white hover:border-blue-300 hover:shadow-md transition-all"
+            >
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-base flex-shrink-0">
+                    {t.icon}
+                  </span>
+                  <span
+                    className={`font-mono-code text-xs font-semibold px-2 py-0.5 rounded-full border ${statusStyles[t.status]}`}
+                  >
+                    {t.status === 'Completed' ? `✓ ${t.status}` : t.status}
                   </span>
                 </div>
 
-                <div className="flex flex-wrap gap-2 mb-6">
-                  {t.chips.map(chip => (
-                    <span key={chip} className="font-mono-code text-xs text-slate-600 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-md">
-                      • {chip}
-                    </span>
-                  ))}
-                </div>
-              </div>
+                <h3 className="font-outfit font-bold text-base text-[#0F172A] leading-snug pb-2 border-b border-slate-200/80">
+                  {t.title}
+                </h3>
 
-              <div>
-                <div className="flex justify-between font-mono-code text-xs text-slate-500 mb-1.5 font-semibold">
-                  <span>Progress</span>
-                  <span className="text-[#0070F3] font-bold">{t.pct}%</span>
-                </div>
-                <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
-                  <div className="h-full bg-[#0070F3] rounded-full" style={{ width: `${t.pct}%` }} />
-                </div>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  {t.tools}
+                </p>
               </div>
-            </div>
+            </article>
           ))}
         </div>
 

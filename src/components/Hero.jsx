@@ -1,112 +1,155 @@
-import HeroImageCard from './HeroImageCard'
+import { motion, useReducedMotion } from 'framer-motion'
 
-export default function Hero() {
+const EASE = [0.22, 1, 0.36, 1]
+
+const rolePrimaryWords = ['AVIATION', 'SECURITY', 'PROFESSIONAL']
+const roleSecondaryWords = ['CYBERSECURITY', 'LEARNER']
+const locationTokens = ['✦', 'HYDERABAD,', 'INDIA', '·', 'RGIA', '✦']
+
+function MaskedWord({ children, delay = 0, reduced = false, className = '' }) {
+  if (reduced) {
+    return <span className={`inline-block ${className}`}>{children}</span>
+  }
+
   return (
-    <section id="hero" className="pt-28 pb-20 relative overflow-hidden bg-gradient-to-b from-[#F0F7FF] via-[#E6F0FA] to-[#F8FAFC]">
-      {/* Background ambient light rays */}
-      <div className="absolute top-1/3 left-1/3 w-[500px] h-[500px] bg-blue-400/10 rounded-full blur-3xl pointer-events-none" />
+    <span className="inline-block overflow-hidden align-bottom">
+      <motion.span
+        className={`inline-block ${className}`}
+        initial={{ y: '110%', opacity: 0 }}
+        animate={{ y: '0%', opacity: 1 }}
+        transition={{ duration: 0.8, delay, ease: EASE }}
+      >
+        {children}
+      </motion.span>
+    </span>
+  )
+}
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid lg:grid-cols-12 gap-12 items-center">
+export default function Hero({ onOpenResume }) {
+  const prefersReduced = useReducedMotion()
 
-          {/* Left Column - Exact match to screenshots */}
-          <div className="lg:col-span-7 space-y-6">
-            
-            {/* Blue Pill Tag */}
-            <div>
-              <span className="badge-blue-pill">
-                <span>✈️</span>
-                <span>AVIATION SECURITY PROFESSIONAL</span>
-              </span>
-            </div>
+  const scrollToSection = (e, selector) => {
+    e.preventDefault()
+    document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth' })
+  }
 
-            {/* Huge Title */}
-            <div className="space-y-1">
-              <h1 className="font-outfit text-5xl sm:text-7xl font-extrabold text-[#0F172A] tracking-tight uppercase leading-none">
-                SYED
-              </h1>
-              <h1 className="font-outfit text-5xl sm:text-7xl font-extrabold text-[#0070F3] tracking-tight uppercase leading-none">
-                MEHABOOB
-              </h1>
-            </div>
+  return (
+    <section
+      id="hero"
+      className="min-h-[100svh] pt-20 pb-12 sm:pt-24 sm:pb-16 flex items-center justify-center relative overflow-hidden bg-[#F8FAFC] text-center scroll-mt-16"
+    >
+      {/* Background Perspective Grid / Diagonal Rays */}
+      <motion.div
+        initial={prefersReduced ? false : { opacity: 0 }}
+        animate={{ opacity: 0.45 }}
+        transition={{ duration: 0.9, ease: 'easeOut' }}
+        className="absolute inset-0 pointer-events-none"
+        aria-hidden="true"
+      >
+        <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <line x1="0" y1="100%" x2="50%" y2="50%" stroke="#0070F3" strokeWidth="0.8" opacity="0.18" />
+          <line x1="100%" y1="100%" x2="50%" y2="50%" stroke="#0070F3" strokeWidth="0.8" opacity="0.18" />
+          <polygon points="35%,100% 65%,100% 50%,50%" fill="rgba(0, 112, 243, 0.03)" />
+        </svg>
+      </motion.div>
 
-            {/* Sub-tags */}
-            <div className="flex flex-wrap items-center gap-2 font-mono-code text-xs text-slate-600 font-semibold pt-1">
-              <span className="bg-blue-50 text-[#0284C7] border border-blue-100 px-3 py-1 rounded-md">
-                Aviation Security
-              </span>
-              <span className="bg-cyan-50 text-cyan-700 border border-cyan-100 px-3 py-1 rounded-md">
-                Cybersecurity Learner
-              </span>
-              <span className="text-slate-500 py-1">
-                • &nbsp; Hyderabad, India
-              </span>
-            </div>
+      {/* Main Centered Hero Content */}
+      <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 flex flex-col items-center">
+        {/* Beat 1: Top bar accent line */}
+        <motion.div
+          initial={prefersReduced ? false : { scaleX: 0, opacity: 0 }}
+          animate={{ scaleX: 1, opacity: 1 }}
+          transition={{ duration: 0.85, ease: EASE }}
+          className="w-24 h-[3px] bg-gradient-to-r from-amber-400 via-[#0070F3] to-cyan-400 rounded-full mb-6 sm:mb-8"
+        />
 
-            {/* Paragraph */}
-            <p className="text-base sm:text-lg text-slate-700 font-normal leading-relaxed max-w-2xl">
-              Aviation Security Professional with <strong className="text-slate-900 font-bold">4+ years of hands-on experience</strong> in airport security operations, BCAS compliance, and passenger safety management. Currently expanding into <strong className="text-[#0070F3] font-bold">Cybersecurity</strong> through self-directed labs, certifications, and structured training.
-            </p>
+        {/* Beat 2: SYED MEHABOOB Masked Word Reveal */}
+        <h1 className="font-outfit text-[clamp(2.35rem,9.5vw,5.25rem)] font-black tracking-[0.08em] sm:tracking-[0.14em] uppercase leading-[1.02]">
+          <span className="block">
+            <MaskedWord delay={0.25} reduced={prefersReduced} className="text-[#0F172A]">
+              SYED
+            </MaskedWord>
+          </span>
+          <span className="block">
+            <MaskedWord
+              delay={0.55}
+              reduced={prefersReduced}
+              className="text-transparent bg-clip-text bg-gradient-to-r from-[#0070F3] to-[#0EA5E9] pb-2"
+            >
+              MEHABOOB
+            </MaskedWord>
+          </span>
+        </h1>
 
-            {/* Buttons Row - Exact match to screenshots */}
-            <div className="flex flex-wrap gap-4 pt-2">
-              <a href="#contact" className="btn-primary-blue">
-                <span>✉️ Connect With Me</span>
-              </a>
-              <a href="#experience" className="btn-secondary-white">
-                <span>➔ View Experience</span>
-              </a>
-              <a href="#certifications" className="btn-secondary-white">
-                <span>↓ Download Resume</span>
-              </a>
-            </div>
+        {/* Beat 3 & 4: Word-by-Word Role & Location Reveal */}
+        <div className="mt-4 sm:mt-5 space-y-2.5">
+          <p className="font-outfit text-xs sm:text-base lg:text-lg font-bold tracking-[0.1em] sm:tracking-[0.18em] text-[#0070F3] uppercase flex items-center justify-center gap-x-2 gap-y-1 flex-wrap">
+            {rolePrimaryWords.map((word, idx) => (
+              <MaskedWord key={word} delay={0.95 + idx * 0.15} reduced={prefersReduced}>
+                {word}
+              </MaskedWord>
+            ))}
 
-            {/* 4 White Floating Stats Cards Row - Exact match to screenshots */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 mt-6">
-              <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm text-center">
-                <div className="text-2xl mb-1">✈️</div>
-                <div className="font-outfit text-2xl font-extrabold text-[#0070F3]">4+</div>
-                <div className="font-mono-code text-[10px] font-bold text-slate-500 uppercase mt-0.5">Years Aviation<br />Security</div>
-              </div>
+            <motion.span
+              initial={prefersReduced ? false : { opacity: 0, scaleY: 0 }}
+              animate={{ opacity: 1, scaleY: 1 }}
+              transition={{ duration: 0.45, delay: 1.45, ease: EASE }}
+              className="text-slate-300 hidden sm:inline"
+            >
+              |
+            </motion.span>
 
-              <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm text-center">
-                <div className="text-2xl mb-1">🔬</div>
-                <div className="font-outfit text-2xl font-extrabold text-[#0070F3]">70+</div>
-                <div className="font-mono-code text-[10px] font-bold text-slate-500 uppercase mt-0.5">Cyber Labs<br />Completed</div>
-              </div>
+            {roleSecondaryWords.map((word, idx) => (
+              <MaskedWord key={word} delay={1.58 + idx * 0.15} reduced={prefersReduced}>
+                {word}
+              </MaskedWord>
+            ))}
+          </p>
 
-              <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm text-center">
-                <div className="text-2xl mb-1">🏅</div>
-                <div className="font-outfit text-2xl font-extrabold text-[#0070F3]">12</div>
-                <div className="font-mono-code text-[10px] font-bold text-slate-500 uppercase mt-0.5">Security<br />Badges</div>
-              </div>
-
-              <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm text-center">
-                <div className="text-2xl mb-1">🏆</div>
-                <div className="font-outfit text-2xl font-extrabold text-[#0070F3]">Top 10%</div>
-                <div className="font-mono-code text-[10px] font-bold text-slate-500 uppercase mt-0.5">TryHackMe Global<br />Rank</div>
-              </div>
-            </div>
-
-          </div>
-
-          {/* Right Column Profile Image Card */}
-          <div className="lg:col-span-5 flex justify-center pt-6 lg:pt-0">
-            <div className="w-full max-w-sm">
-              <HeroImageCard />
-            </div>
-          </div>
-
+          <p className="font-mono-code text-xs text-slate-600 tracking-[0.16em] sm:tracking-[0.22em] uppercase flex items-center justify-center gap-x-2 flex-wrap">
+            {locationTokens.map((token, idx) => (
+              <MaskedWord key={`${token}-${idx}`} delay={2.0 + idx * 0.1} reduced={prefersReduced}>
+                {token}
+              </MaskedWord>
+            ))}
+          </p>
         </div>
 
-        {/* Scroll indicator below hero */}
-        <div className="flex flex-col items-center justify-center pt-16 text-center">
-          <span className="font-mono-code text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">SCROLL</span>
-          <div className="w-6 h-10 border-2 border-slate-300 rounded-full flex items-start justify-center p-1">
-            <div className="w-1.5 h-3 bg-[#0070F3] rounded-full animate-bounce" />
-          </div>
-        </div>
-
+        {/* Beat 5: Staggered CTA Buttons */}
+        <motion.div
+          initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 2.6, ease: EASE }}
+          className="mt-10 sm:mt-12 lg:mt-14 flex flex-wrap items-center justify-center gap-3"
+        >
+          <motion.a
+            href="#contact"
+            onClick={e => scrollToSection(e, '#contact')}
+            whileHover={prefersReduced ? undefined : { y: -2 }}
+            whileTap={prefersReduced ? undefined : { scale: 0.98 }}
+            className="btn-primary-blue py-2 px-4 text-xs justify-center"
+          >
+            <span>Connect With Me</span>
+          </motion.a>
+          <motion.a
+            href="#experience"
+            onClick={e => scrollToSection(e, '#experience')}
+            whileHover={prefersReduced ? undefined : { y: -2 }}
+            whileTap={prefersReduced ? undefined : { scale: 0.98 }}
+            className="btn-secondary-white py-2 px-4 text-xs justify-center"
+          >
+            <span>View Experience</span>
+          </motion.a>
+          <motion.button
+            type="button"
+            onClick={onOpenResume}
+            whileHover={prefersReduced ? undefined : { y: -2 }}
+            whileTap={prefersReduced ? undefined : { scale: 0.98 }}
+            className="btn-secondary-white py-2 px-4 text-xs justify-center"
+          >
+            <span>Download Resume</span>
+          </motion.button>
+        </motion.div>
       </div>
     </section>
   )
